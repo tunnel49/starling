@@ -2,7 +2,8 @@
 # https://github.com/tunnel49/loom/blob/main/openspec/specs/design-site/spec.md
 #
 # - A repository_dispatch of the type record-a-design makes the page of one design and publishes it. Its
-#   client_payload has repository (its name in tunnel49), issue, pull_request, commit (the full SHA) and change.
+#   client_payload has repository (its name in tunnel49), issue, pull_request, commit (the full SHA) and change,
+#   and it can have title, the pull request's.
 # - A push that changes site/ publishes the site again.
 # - A pull request that changes this file makes the page of a design on loom's main, and publishes nothing.
 #
@@ -112,12 +113,14 @@ jobs:
           URL: ${{ steps.design.outputs.url }}
           PULL_REQUEST: ${{ steps.design.outputs.pull_request }}
           PAGE: ${{ steps.design.outputs.page }}
+          TITLE: ${{ github.event.client_payload.title }}
         run: |
           # curl doubles its wait each time: eight retries last about four minutes.
           curl -sSfL --retry 8 -o "$RUNNER_TEMP/design.md" "$URL"
           export PATH="$RUNNER_TEMP/speech/$SPEECH/bin:$PATH" KOKORO_MODEL="$RUNNER_TEMP/speech/$MODEL"
           mkdir "$RUNNER_TEMP/page"
-          go run ./cmd/design-page "$RUNNER_TEMP/design.md" "$PULL_REQUEST" "$RUNNER_TEMP/page/$PAGE"
+          # Without a title, the page names its pull request by repository and number.
+          go run ./cmd/design-page "$RUNNER_TEMP/design.md" "$PULL_REQUEST" "$RUNNER_TEMP/page/$PAGE" ${TITLE:+"$TITLE"}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
