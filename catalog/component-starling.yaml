@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: starling
+  title: Starling
+  description: Makes and publishes the pages that read a design aloud.
+  labels:
+    tunnel49.net/integrity-tier: product
+    tunnel49.net/data-class: public
+  annotations:
+    github.com/project-slug: tunnel49/starling
+    backstage.io/source-location: url:https://github.com/tunnel49/starling/tree/main/
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:maintainers
